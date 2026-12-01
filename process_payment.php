@@ -13,7 +13,6 @@ if ($payment_type !== 'Card' && $payment_type !== 'Cash') {
     die("Payment method tidak valid.");
 }
 
-/* Pastikan transaction sesuai dengan booking */
 $stmt = $conn->prepare("
     SELECT transaction_id
     FROM transactions
@@ -30,7 +29,6 @@ if ($result->num_rows === 0) {
 }
 $stmt->close();
 
-/* Validasi data jika memilih Card */
 if ($payment_type === 'Card') {
     $card_holder_name = trim($_POST['card_holder_name'] ?? '');
     $card_type = trim($_POST['card_type'] ?? '');
@@ -46,10 +44,8 @@ if ($payment_type === 'Card') {
         die("Please complete all card fields.");
     }
 
-    // Data kartu hanya untuk validasi, tidak disimpan.
 }
 
-/* Tentukan status berdasarkan metode pembayaran */
 if ($payment_type === 'Card') {
     $transaction_status = 'Paid';
     $booking_status = 'Approved';
@@ -62,7 +58,6 @@ if ($payment_type === 'Card') {
     $payment_date_sql = 'NULL';
 }
 
-/* Update status transaksi */
 $stmt = $conn->prepare("
     UPDATE transactions
     SET payment_status = ?
@@ -81,7 +76,6 @@ if (!$stmt->execute()) {
 }
 $stmt->close();
 
-/* Update status booking */
 $stmt = $conn->prepare("
     UPDATE bookings
     SET status = ?
@@ -95,7 +89,6 @@ if (!$stmt->execute()) {
 }
 $stmt->close();
 
-/* Cari data pembayaran yang sudah ada */
 $stmt = $conn->prepare("
     SELECT payment_id
     FROM payments
@@ -110,8 +103,6 @@ $payment = $result->fetch_assoc();
 $stmt->close();
 
 if ($payment) {
-
-    /* UPDATE metode pembayaran yang sudah ada */
     if ($payment_type === 'Card') {
         $stmt = $conn->prepare("
             UPDATE payments
@@ -138,8 +129,6 @@ if ($payment) {
     $stmt->close();
 
 } else {
-
-    /* INSERT jika data pembayaran belum ada */
     $stmt = $conn->prepare("
         INSERT INTO payments
             (transaction_id, payment_type, status, payment_date)
@@ -159,7 +148,6 @@ if ($payment) {
     $stmt->close();
 }
 
-/* Arahkan sesuai metode pembayaran */
 if ($payment_type === 'Card') {
     header(
         "Location: processing_payment.php"

@@ -412,6 +412,5 @@ function displayRouteInfo(dist, time, steps) {
     `;
   });
   stepsHtml += '</div>';
-
   stepsEl.innerHTML = stepsHtml;
 }

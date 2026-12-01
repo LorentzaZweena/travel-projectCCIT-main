@@ -461,26 +461,33 @@ $first_place = $places_list[0] ?? [
         .mini-horizontal-card {
             background-color: #ffffff;
             border-radius: 14px;
-            padding: 10px 14px;
+            padding: 12px 14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
             box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
             cursor: pointer;
             transition: 0.2s;
+            overflow: hidden;
+        }
+
+        .mini-horizontal-card > div:first-child {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .mini-horizontal-card img {
+            width: 50px;
+            height: 50px;
+            min-width: 50px;
+            border-radius: 10px;
+            object-fit: cover;
         }
 
         .mini-horizontal-card:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(43, 130, 246, 0.08);
-        }
-
-        .mini-horizontal-card img {
-            width: 54px;
-            height: 54px;
-            border-radius: 10px;
-            object-fit: cover;
         }
 
         .right-detail-panel {
@@ -828,7 +835,7 @@ $first_place = $places_list[0] ?? [
             </div>
         </div>
     </main>
-Map + Tombol Harga) -->
+
     <aside class="right-detail-panel">
         <div class="user-profile-header">
             <div class="d-flex align-items-center gap-3">
@@ -969,7 +976,7 @@ Map + Tombol Harga) -->
         attributionControl: false
     }).setView([initLat, initLng], 12);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18
     }).addTo(miniMap);
 

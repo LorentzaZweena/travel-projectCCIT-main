@@ -2,7 +2,6 @@
 session_start();
 require_once 'koneksi.php';
 
-// Helper Functions
 function rupiah($angka) {
     return 'Rp ' . number_format((float)($angka ?? 0), 0, ',', '.');
 }
@@ -26,9 +25,6 @@ $booking_id = (int)($_REQUEST['booking_id'] ?? 2);
 $passenger_id = (int)($_REQUEST['passenger_id'] ?? 0);
 $full_name = $_REQUEST['full_name'] ?? '';
 
-/* =========================
-   BOOKING
-========================= */
 $sql = "SELECT b.booking_id, b.trip_type, u.name AS user_name
         FROM bookings b
         LEFT JOIN users u ON b.user_id = u.user_id
@@ -44,9 +40,6 @@ if (!$booking) {
     die("Booking tidak ditemukan.");
 }
 
-/* =========================
-   TRIP PERGI
-========================= */
 $sql = "SELECT tp.trippergi_id, tp.travel_date, tp.departure_date,
                p1.name AS origin, p2.name AS destination
         FROM tripdetailspergi tp
@@ -60,9 +53,6 @@ $stmt->bind_param("i", $booking_id);
 $stmt->execute();
 $pergi = $stmt->get_result()->fetch_assoc();
 
-/* =========================
-   TRIP PULANG
-========================= */
 $sql = "SELECT tr.trippulang_id, tr.travel_date, tr.departure_date,
                p1.name AS origin, p2.name AS destination
         FROM tripdetailspulang tr
@@ -76,9 +66,6 @@ $stmt->bind_param("i", $booking_id);
 $stmt->execute();
 $pulang = $stmt->get_result()->fetch_assoc();
 
-/* =========================
-   TRANSACTION
-========================= */
 $sql = "SELECT transaction_id, total_amount, payment_status
         FROM transactions
         WHERE booking_id = ?
@@ -97,10 +84,6 @@ $total = (float)($transaction['total_amount'] ?? 0);
 $transaction_id = (int)$transaction['transaction_id'];
 
 $payment_result = null;
-
-/* =========================
-   PROSES PEMBAYARAN
-========================= */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['process_payment'])) {
     $payment_type = $_POST['payment_type'] ?? 'Card';
 
@@ -130,7 +113,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['process_payment'])) {
 
         $payment_result = 'success';
     } else {
-        // Pembayaran Cash -> Status diset 'Pending'
         $payment_status = 'Pending';
         $trans_status   = 'Pending';
         $booking_status = 'Pending';
@@ -142,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['process_payment'])) {
         $res = $conn->query("SELECT COALESCE(MAX(cash_id), 0) + 1 AS new_id FROM cashes");
         $new_cash_id = $res->fetch_assoc()['new_id'];
 
-        $amount_received = 0; // Kasir yang akan mengisi ketika dibayar di counter
+        $amount_received = 0; 
         $stmt = $conn->prepare("INSERT INTO cashes (cash_id, payment_id, amount_received) VALUES (?, ?, ?)");
         $stmt->bind_param("iid", $new_cash_id, $new_payment_id, $amount_received);
         $stmt->execute();
